@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Keamanan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-container {
+            display: block;
+        }
+
+        .admin-panel, .viewer-panel {
+            display: none;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: bold;
+        }
+
+        input[type="password"], input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="password"]:focus, input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .success {
+            color: #27ae60;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .file-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        .file-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .file-item img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            cursor: zoom-in;
+        }
+
+        .file-item.zoomed img {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 90vw;
+            max-height: 90vh;
+            z-index: 1000;
+            cursor: zoom-out;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .link-generator {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .generated-link {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            margin-top: 20px;
+        }
+
+        .watermark {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.1;
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 100px,
+                rgba(0,0,0,0.1) 100px,
+                rgba(0,0,0,0.1) 200px
+            );
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark"></div>
+    
+    <div class="container">
+        <!-- Login Screen -->
+        <div class="login-container">
+            <h1>🔒 Sistem Keamanan</h1>
+            <div class="input-group">
+                <label for="password">Masukkan Kode Keamanan:</label>
+                <input type="password" id="password" placeholder="Kode Akses">
+            </div>
+            <button onclick="login()">Masuk</button>
+            <div id="loginError" class="error"></div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div class="admin-panel">
+            <h1>🛡️ Panel Kontrol</h1>
+            
+            <div class="input-group">
+                <label for="fileInput">Unggah File:</label>
+                <input type="file" id="fileInput" multiple accept="*/*">
+                <button onclick="uploadFiles()">Unggah</button>
+            </div>
+
+            <div class="link-generator">
+                <h3>🔗 Buat Link Baru</h3>
+                <button onclick="generateViewerLink()">Buat Link Viewer</button>
+                <div id="generatedLinks"></div>
+            </div>
+
+            <div class="file-list" id="adminFileList"></div>
+            
+            <button class="back-btn" onclick="logout()">Keluar</button>
+            <div id="adminMessage"></div>
+        </div>
+
+        <!-- Viewer Panel -->
+        <div class="viewer-panel">
+            <h1>👁️ Mode Lihat</h1>
+            <div class="file-list" id="viewerFileList"></div>
+            <button class="back-btn" onclick="logout()">Keluar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variabel global
+        const ADMIN_PASSWORD = '206208zega';
+        let currentUser = null;
+        let uploadedFiles = JSON.parse(localStorage.getItem('uploadedFiles') || '[]');
+        let viewerLinks = JSON.parse(localStorage.getItem('viewerLinks') || '{}');
+        let currentViewerCode = null;
+
+        // Keamanan dasar
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('selectstart', e => e.preventDefault());
+        document.addEventListener('dragstart', e => e.preventDefault());
+        
+        // Disable keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 86 || e.keyCode === 88 || e.keyCode === 65 || e.keyCode === 83 || e.keyCode === 80)) {
+                e.preventDefault();
+                showMessage('Aksi tidak diizinkan!', 'error');
+            }
+            if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && e.keyCode === 73)) {
+                e.preventDefault();
+            }
+        });
+
+        // Screenshot protection
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                document.title = 'Sistem Keamanan - Akses Ditangguhkan';
+            } else {
+                document.title = 'Sistem Keamanan';
+            }
+        });
+
+        function login() {
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (password === ADMIN_PASSWORD) {
+                currentUser = 'admin';
+                showPanel('admin');
+                loadAdminFiles();
+                errorDiv.textContent = '';
+            } else if (isValidViewerCode(password)) {
+                currentUser = 'viewer';
+                currentViewerCode = password;
+                showPanel('viewer');
+                loadViewerFiles();
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'Kode akses tidak valid!';
+                setTimeout(() => {
+                    document.getElementById('password').value = '';
+                    errorDiv.textContent = '';
+                }, 2000);
+            }
+        }
+
+        function isValidViewerCode(code) {
+            return viewerLinks.hasOwnProperty(code);
+        }
+
+        function showPanel(type) {
+            document.querySelector('.login-container').style.display = 'none';
+            document.querySelector('.admin-panel').style.display = type === 'admin' ? 'block' : 'none';
+            document.querySelector('.viewer-panel').style.display = type === 'viewer' ? 'block' : 'none';
+        }
+
+        function logout() {
+            currentUser = null;
+            currentViewerCode = null;
+            document.getElementById('password').value = '';
+            showPanel('login');
+            document.querySelector('.login-container').style.display = 'block';
+            document.querySelector('.admin-panel').style.display = 'none';
+            document.querySelector('.viewer-panel').style.display = 'none';
+        }
+
+        function uploadFiles() {
+            const fileInput = document.getElementById('fileInput');
+            const files = fileInput.files;
+            
+            if (files.length === 0) {
+                showMessage('Pilih file terlebih dahulu!', 'error');
+                return;
+            }
+
+            for (let file of files) {
+                const fileId = generateId();
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const fileData = {
+                        id: fileId,
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        timestamp: new Date().toLocaleString('id-ID')
+                    };
+                    
+                    uploadedFiles.push(fileData);
+                    saveFiles();
+                    loadAdminFiles();
+                    showMessage(`File ${file.name} berhasil diunggah!`, 'success');
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            fileInput.value = '';
+        }
+
+        function deleteFile(fileId) {
+            if (currentUser !== 'admin') return;
+            
+            uploadedFiles = uploadedFiles.filter(file => file.id !== fileId);
+            saveFiles();
+            loadAdminFiles();
+            showMessage('File berhasil dihapus!', 'success');
+        }
+
+        function loadAdminFiles() {
+            const fileList = document.getElementById('adminFileList');
+            fileList.innerHTML = '';
+            
+            uploadedFiles.forEach(file => {
+                const fileItem = createFileItem(file, true);
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function loadViewerFiles() {
+            const fileList = document.getElementById('viewerFileList');
+            fileList.innerHTML = '';
+            
+            uploadedFiles.forEach(file => {
+                const fileItem = createFileItem(file, false);
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function createFileItem(file, isAdmin) {
+            const div = document.createElement('div');
+            div.className = 'file-item';
+            
+            let content = `<p><strong>${file.name}</strong></p>
+                          <p><small>Diunggah: ${file.timestamp}</small></p>`;
+            
+            if (file.type.startsWith('image/')) {
+                content += `<img src="${file.data}" alt="${file.name}" onclick="toggleZoom(this)">`;
+            } else if (file.type === 'application/pdf') {
+                content += `<iframe src="${file.data}" width="100%" height="400px"></iframe>`;
+            } else {
+                content += `<p>📄 ${file.type}</p>`;
+            }
+            
+            if (isAdmin) {
+                content += `<button class="delete-btn" onclick="deleteFile('${file.id}')">🗑️ Hapus</button>`;
+            }
+            
+            div.innerHTML = content;
+            return div;
+        }
+
+        function toggleZoom(img) {
+            const fileItem = img.closest('.file-item');
+            fileItem.classList.toggle('zoomed');
+        }
+
+        function generateViewerLink() {
+            const viewerCode = generateViewerCode();
+            const linkUrl = `${window.location.origin}${window.location.pathname}`;
+            
+            viewerLinks[viewerCode] = {
+                created: new Date().toLocaleString('id-ID'),
+                active: true
+            };
+            
+            saveViewerLinks();
+            
+            const linksDiv = document.getElementById('generatedLinks');
+            linksDiv.innerHTML += `
+                <div class="generated-link">
+                    <p><strong>🔗 Link:</strong> ${linkUrl}</p>
+                    <p><strong>🔐 Kode Akses:</strong> ${viewerCode}</p>
+                    <p><small>Dibuat: ${viewerLinks[viewerCode].created}</small></p>
+                </div>
+            `;
+            
+            showMessage('Link viewer berhasil dibuat!', 'success');
+        }
+
+        function generateViewerCode() {
+            return 'VW' + Math.random().toString(36).substr(2, 8).toUpperCase();
+        }
+
+        function generateId() {
+            return Date.now().toString() + Math.random().toString(36).substr(2, 5);
+        }
+
+        function saveFiles() {
+            localStorage.setItem('uploadedFiles', JSON.stringify(uploadedFiles));
+        }
+
+        function saveViewerLinks() {
+            localStorage.setItem('viewerLinks', JSON.stringify(viewerLinks));
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('adminMessage');
+            if (messageDiv) {
+                messageDiv.textContent = message;
+                messageDiv.className = type;
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    messageDiv.className = '';
+                }, 3000);
+            }
+        }
+
+        // Security monitoring
+        let securityViolations = 0;
+        
+        function detectViolation() {
+            securityViolations++;
+            if (securityViolations > 3) {
+                document.body.innerHTML = '<div style="text-align:center;padding:50px;color:red;font-size:24px;">⚠️ AKSES DITOLAK - PELANGGARAN KEAMANAN TERDETEKSI ⚠️</div>';
+            }
+        }
+
+        // Additional security measures
+        document.addEventListener('paste', function(e) {
+            e.preventDefault();
+            detectViolation();
+        });
+
+        document.addEventListener('copy', function(e) {
+            e.preventDefault();
+            detectViolation();
+        });
+
+        // Prevent print
+        window.addEventListener('beforeprint', function(e) {
+            e.preventDefault();
+            detectViolation();
+            showMessage('Mencetak tidak diizinkan!', 'error');
+        });
+
+        // Load data on page load
+        window.addEventListener('load', function() {
+            console.clear();
+            document.body.style.filter = 'blur(0px)';
+        });
+
+        // Blur content when window loses focus (screenshot protection)
+        window.addEventListener('blur', function() {
+            document.body.style.filter = 'blur(10px)';
+        });
+
+        window.addEventListener('focus', function() {
+            document.body.style.filter = 'blur(0px)';
+        });
+    </script>
+</body>
+</html>
